@@ -1,0 +1,20 @@
+diff --git a/server/index.js b/server/index.js
+index 1b0c00d..af4983e 100644
+--- a/server/index.js
++++ b/server/index.js
+@@ -61,10 +61,13 @@ createServer(async (request, response) => {
+     } catch {
+       return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
+     }
+-    const {reason} = body || {};
+-    if (!reason || reason.length < 5) {
++    const reason = typeof body?.reason === 'string' ? body.reason.trim() : '';
++    if (reason.length < 5) {
+       return send(response, 400, {error: 'Lý do hủy cần ít nhất 5 ký tự'});
+     }
++    if (reason.length > 200) {
++      return send(response, 400, {error: 'Lý do hủy tối đa 200 ký tự'});
++    }
+     const result = db
+       .prepare('UPDATE bookings SET cancelled_at = ?, cancel_reason = ? WHERE id = ? AND cancelled_at IS NULL')
+       .run(new Date().toISOString(), reason, id);
